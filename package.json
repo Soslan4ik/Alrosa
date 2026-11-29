@@ -1,0 +1,51 @@
+{
+  "name": "alrosa",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Учебная подсистема калькуляции себестоимости",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run db:generate && npm run build -w @alrosa/core && npm run build -w @alrosa/api && npm run build -w @alrosa/web",
+    "typecheck": "npm run db:generate && npm run build -w @alrosa/core && npm run typecheck --workspaces --if-present",
+    "test": "npm run db:generate && npm run build -w @alrosa/core && npm run test -w @alrosa/core && node scripts/test-api.mjs",
+    "test:e2e": "npm run build && node scripts/test-e2e.mjs",
+    "dev": "npm run build -w @alrosa/core && concurrently -k -n api,web \"npm run dev -w @alrosa/api\" \"npm run dev -w @alrosa/web\"",
+    "db:generate": "npm run db:generate -w @alrosa/api",
+    "db:migrate": "npm run db:migrate -w @alrosa/api",
+    "db:seed": "npm run db:seed -w @alrosa/api",
+    "start": "npm run start -w @alrosa/api",
+    "init:env": "node scripts/init-env.mjs",
+    "db:local": "node scripts/local-db.mjs",
+    "db:backup": "node scripts/backup.mjs backup",
+    "db:restore": "node scripts/backup.mjs restore",
+    "test:restore": "node scripts/check-backup.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "concurrently": "^9.2.0",
+    "typescript": "~5.9.0",
+    "tsx": "^4.20.0",
+    "@types/node": "^24.0.0",
+    "embedded-postgres": "18.4.0-beta.17",
+    "prettier": "^3.6.0"
+  },
+  "allowScripts": {
+    "@embedded-postgres/darwin-arm64@18.4.0-beta.17": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true,
+    "@embedded-postgres/darwin-x64@18.4.0-beta.17": true,
+    "@embedded-postgres/linux-x64@18.4.0-beta.17": true,
+    "@embedded-postgres/linux-arm64@18.4.0-beta.17": true,
+    "@embedded-postgres/windows-x64@18.4.0-beta.17": true
+  }
+}

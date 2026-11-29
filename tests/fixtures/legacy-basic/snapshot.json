@@ -1,0 +1,120 @@
+{
+  "mode": "BASIC_V1",
+  "bases": [
+    {
+      "value": "200.000000",
+      "baseCode": "HOURS",
+      "stageCode": "S1",
+      "objectCode": "A"
+    },
+    {
+      "value": "100.000000",
+      "baseCode": "HOURS",
+      "stageCode": "S1",
+      "objectCode": "B"
+    }
+  ],
+  "costs": [
+    {
+      "amount": "800000.00",
+      "sourceId": "DOC-A",
+      "stageCode": "S1",
+      "objectCode": "A",
+      "articleCode": "MAT"
+    },
+    {
+      "amount": "400000.00",
+      "sourceId": "DOC-B",
+      "stageCode": "S1",
+      "objectCode": "B",
+      "articleCode": "MAT"
+    },
+    {
+      "amount": "300000.00",
+      "ruleCode": "R1",
+      "sourceId": "POOL",
+      "stageCode": "S1",
+      "articleCode": "CONV"
+    }
+  ],
+  "month": "2026-01",
+  "rules": [
+    {
+      "code": "R1",
+      "name": "Распределение по машино-часам",
+      "baseCode": "HOURS",
+      "stageCode": "S1",
+      "articleCode": "CONV",
+      "objectCodes": ["A", "B"]
+    }
+  ],
+  "stages": [
+    {
+      "code": "S1",
+      "name": "Условный передел 1",
+      "position": 1
+    }
+  ],
+  "objects": [
+    {
+      "code": "A",
+      "name": "Объект A",
+      "divisionCode": "D1"
+    },
+    {
+      "code": "B",
+      "name": "Объект B",
+      "divisionCode": "D1"
+    }
+  ],
+  "articles": [
+    {
+      "code": "CONV",
+      "name": "Обработка",
+      "component": "CONVERSION"
+    },
+    {
+      "code": "MAT",
+      "name": "Материалы",
+      "component": "MATERIALS"
+    }
+  ],
+  "production": [
+    {
+      "ending": "0.000000",
+      "opening": {
+        "costs": {
+          "MATERIALS": "0.00",
+          "CONVERSION": "0.00",
+          "TRANSFERRED": "0.00"
+        },
+        "quantity": "0.000000"
+      },
+      "started": "1000.000000",
+      "completed": "1000.000000",
+      "stageCode": "S1",
+      "objectCode": "A",
+      "materialCompletion": "0.0000",
+      "conversionCompletion": "0.0000"
+    },
+    {
+      "ending": "0.000000",
+      "opening": {
+        "costs": {
+          "MATERIALS": "0.00",
+          "CONVERSION": "0.00",
+          "TRANSFERRED": "0.00"
+        },
+        "quantity": "0.000000"
+      },
+      "started": "500.000000",
+      "completed": "500.000000",
+      "stageCode": "S1",
+      "objectCode": "B",
+      "materialCompletion": "0.0000",
+      "conversionCompletion": "0.0000"
+    }
+  ],
+  "dependencies": [],
+  "schemaVersion": 1
+}

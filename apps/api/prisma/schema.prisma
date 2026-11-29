@@ -1,0 +1,268 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+datasource db {
+  provider = "postgresql"
+}
+enum Role {
+  ADMIN
+  ECONOMIST
+  APPROVER
+}
+enum Mode {
+  BASIC_V1
+  WIP_WA_V1
+  CHAIN_WA_V1
+}
+enum Component {
+  MATERIALS
+  CONVERSION
+}
+enum CalculationStatus {
+  CALCULATED
+  APPROVED
+}
+enum ImportKind {
+  COSTS
+  PRODUCTION
+  BASES
+  OPENINGS
+}
+enum ImportState {
+  PREVIEW
+  APPLIED
+}
+model Configuration {
+  id Int @id @default(1)
+  revision Int @default(0)
+}
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  email String @unique
+  name String
+  passwordHash String
+  role Role
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  sessions Session[]
+  calculations Calculation[] @relation("CreatedBy")
+  approvals Calculation[] @relation("ApprovedBy")
+  audit AuditEvent[]
+  imports ImportBatch[]
+}
+model Session {
+  tokenHash String @id
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@index([expiresAt])
+}
+model Period {
+  id String @id @default(uuid()) @db.Uuid
+  month String @unique
+  mode Mode
+  revision Int @default(0)
+  createdAt DateTime @default(now())
+  costs CostEntry[]
+  production Production[]
+  bases BaseValue[]
+  openings OpeningBalance[]
+  calculations Calculation[]
+  approval Approval?
+  imports ImportBatch[]
+}
+model Division {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  name String
+  objects CostObject[]
+}
+model CostObject {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  name String
+  divisionId String @db.Uuid
+  division Division @relation(fields: [divisionId], references: [id])
+  costs CostEntry[]
+  production Production[]
+  bases BaseValue[]
+  openings OpeningBalance[]
+  targets RuleTarget[]
+}
+model Stage {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  name String
+  position Int @unique
+  costs CostEntry[]
+  production Production[]
+  bases BaseValue[]
+  openings OpeningBalance[]
+  rules AllocationRule[]
+}
+model CostArticle {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  name String
+  component Component
+  costs CostEntry[]
+  rules AllocationRule[]
+}
+model BaseType {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  name String
+  unit String
+  bases BaseValue[]
+  rules AllocationRule[]
+}
+model AllocationRule {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  name String
+  stageId String @db.Uuid
+  stage Stage @relation(fields: [stageId], references: [id])
+  articleId String @db.Uuid
+  article CostArticle @relation(fields: [articleId], references: [id])
+  baseTypeId String @db.Uuid
+  baseType BaseType @relation(fields: [baseTypeId], references: [id])
+  targets RuleTarget[]
+  costs CostEntry[]
+}
+model RuleTarget {
+  ruleId String @db.Uuid
+  objectId String @db.Uuid
+  rule AllocationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  object CostObject @relation(fields: [objectId], references: [id])
+  @@id([ruleId, objectId])
+}
+model CostEntry {
+  document String?
+  id String @id @default(uuid()) @db.Uuid
+  sourceId String
+  periodId String @db.Uuid
+  period Period @relation(fields: [periodId], references: [id])
+  articleId String @db.Uuid
+  article CostArticle @relation(fields: [articleId], references: [id])
+  stageId String @db.Uuid
+  stage Stage @relation(fields: [stageId], references: [id])
+  objectId String? @db.Uuid
+  object CostObject? @relation(fields: [objectId], references: [id])
+  ruleId String? @db.Uuid
+  rule AllocationRule? @relation(fields: [ruleId], references: [id])
+  amount Decimal @db.Decimal(20,2)
+  correctionOfId String? @db.Uuid
+  correctionOf CostEntry? @relation("Corrections", fields: [correctionOfId], references: [id])
+  corrections CostEntry[] @relation("Corrections")
+  createdAt DateTime @default(now())
+  @@unique([periodId, sourceId])
+}
+model Production {
+  id String @id @default(uuid()) @db.Uuid
+  periodId String @db.Uuid
+  period Period @relation(fields: [periodId], references: [id])
+  objectId String @db.Uuid
+  object CostObject @relation(fields: [objectId], references: [id])
+  stageId String @db.Uuid
+  stage Stage @relation(fields: [stageId], references: [id])
+  started Decimal @db.Decimal(20,6)
+  completed Decimal @db.Decimal(20,6)
+  ending Decimal @default(0) @db.Decimal(20,6)
+  materialCompletion Decimal @default(0) @db.Decimal(7,4)
+  conversionCompletion Decimal @default(0) @db.Decimal(7,4)
+  @@unique([periodId, objectId, stageId])
+}
+model OpeningBalance {
+  id String @id @default(uuid()) @db.Uuid
+  periodId String @db.Uuid
+  period Period @relation(fields: [periodId], references: [id])
+  objectId String @db.Uuid
+  object CostObject @relation(fields: [objectId], references: [id])
+  stageId String @db.Uuid
+  stage Stage @relation(fields: [stageId], references: [id])
+  quantity Decimal @db.Decimal(20,6)
+  materialCost Decimal @db.Decimal(20,2)
+  conversionCost Decimal @db.Decimal(20,2)
+  transferredCost Decimal @default(0) @db.Decimal(20,2)
+  @@unique([periodId, objectId, stageId])
+}
+model BaseValue {
+  id String @id @default(uuid()) @db.Uuid
+  periodId String @db.Uuid
+  period Period @relation(fields: [periodId], references: [id])
+  objectId String @db.Uuid
+  object CostObject @relation(fields: [objectId], references: [id])
+  stageId String @db.Uuid
+  stage Stage @relation(fields: [stageId], references: [id])
+  baseTypeId String @db.Uuid
+  baseType BaseType @relation(fields: [baseTypeId], references: [id])
+  value Decimal @db.Decimal(20,6)
+  @@unique([periodId, objectId, stageId, baseTypeId])
+}
+model Calculation {
+  id String @id @default(uuid()) @db.Uuid
+  periodId String @db.Uuid
+  period Period @relation(fields: [periodId], references: [id])
+  version Int
+  mode Mode
+  algorithmVersion String
+  status CalculationStatus @default(CALCULATED)
+  sourceRevision Int
+  configRevision Int
+  snapshot Json
+  result Json
+  createdById String @db.Uuid
+  createdBy User @relation("CreatedBy", fields: [createdById], references: [id])
+  approvedById String? @db.Uuid
+  approvedBy User? @relation("ApprovedBy", fields: [approvedById], references: [id])
+  approvedAt DateTime?
+  createdAt DateTime @default(now())
+  dependencies CalculationDependency[] @relation("Dependent")
+  dependents CalculationDependency[] @relation("Source")
+  activeApproval Approval?
+  @@unique([periodId, version])
+}
+model CalculationDependency {
+  calculationId String @db.Uuid
+  dependencyId String @db.Uuid
+  calculation Calculation @relation("Dependent", fields: [calculationId], references: [id])
+  dependency Calculation @relation("Source", fields: [dependencyId], references: [id])
+  @@id([calculationId, dependencyId])
+}
+model Approval {
+  periodId String @id @db.Uuid
+  calculationId String @unique @db.Uuid
+  period Period @relation(fields: [periodId], references: [id])
+  calculation Calculation @relation(fields: [calculationId], references: [id])
+}
+model ImportBatch {
+  id String @id @default(uuid()) @db.Uuid
+  periodId String @db.Uuid
+  period Period @relation(fields: [periodId], references: [id])
+  kind ImportKind
+  state ImportState @default(PREVIEW)
+  fileName String
+  hash String
+  content Bytes
+  rows Json
+  errors Json
+  createdById String @db.Uuid
+  createdBy User @relation(fields: [createdById], references: [id])
+  createdAt DateTime @default(now())
+  appliedAt DateTime?
+  @@unique([periodId, kind, hash])
+}
+model AuditEvent {
+  id String @id @default(uuid()) @db.Uuid
+  actorId String? @db.Uuid
+  actor User? @relation(fields: [actorId], references: [id])
+  action String
+  entityId String
+  details Json
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}
+

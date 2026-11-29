@@ -1,0 +1,167 @@
+{
+  "ok": true,
+  "mode": "BASIC_V1",
+  "rows": [
+    {
+      "direct": "800000.00",
+      "ending": "0.000000",
+      "isFinal": true,
+      "ownCost": "1000000.00",
+      "started": "1000.000000",
+      "unitCost": "1000.000000",
+      "allocated": "200000.00",
+      "completed": "1000.000000",
+      "stageCode": "S1",
+      "components": [
+        {
+          "rate": "800.000000000000",
+          "total": "800000.00",
+          "current": "800000.00",
+          "opening": "0.00",
+          "component": "MATERIALS",
+          "endingCost": "0.00",
+          "completedCost": "800000.00",
+          "equivalentUnits": "1000.000000000000"
+        },
+        {
+          "rate": "200.000000000000",
+          "total": "200000.00",
+          "current": "200000.00",
+          "opening": "0.00",
+          "component": "CONVERSION",
+          "endingCost": "0.00",
+          "completedCost": "200000.00",
+          "equivalentUnits": "1000.000000000000"
+        },
+        {
+          "rate": "0.000000000000",
+          "total": "0.00",
+          "current": "0.00",
+          "opening": "0.00",
+          "component": "TRANSFERRED",
+          "endingCost": "0.00",
+          "completedCost": "0.00",
+          "equivalentUnits": "1000.000000000000"
+        }
+      ],
+      "endingCost": "0.00",
+      "objectCode": "A",
+      "openingCost": "0.00",
+      "completedCost": "1000000.00",
+      "transferredIn": "0.00",
+      "openingQuantity": "0.000000",
+      "materialCompletion": "0",
+      "conversionCompletion": "0"
+    },
+    {
+      "direct": "400000.00",
+      "ending": "0.000000",
+      "isFinal": true,
+      "ownCost": "500000.00",
+      "started": "500.000000",
+      "unitCost": "1000.000000",
+      "allocated": "100000.00",
+      "completed": "500.000000",
+      "stageCode": "S1",
+      "components": [
+        {
+          "rate": "800.000000000000",
+          "total": "400000.00",
+          "current": "400000.00",
+          "opening": "0.00",
+          "component": "MATERIALS",
+          "endingCost": "0.00",
+          "completedCost": "400000.00",
+          "equivalentUnits": "500.000000000000"
+        },
+        {
+          "rate": "200.000000000000",
+          "total": "100000.00",
+          "current": "100000.00",
+          "opening": "0.00",
+          "component": "CONVERSION",
+          "endingCost": "0.00",
+          "completedCost": "100000.00",
+          "equivalentUnits": "500.000000000000"
+        },
+        {
+          "rate": "0.000000000000",
+          "total": "0.00",
+          "current": "0.00",
+          "opening": "0.00",
+          "component": "TRANSFERRED",
+          "endingCost": "0.00",
+          "completedCost": "0.00",
+          "equivalentUnits": "500.000000000000"
+        }
+      ],
+      "endingCost": "0.00",
+      "objectCode": "B",
+      "openingCost": "0.00",
+      "completedCost": "500000.00",
+      "transferredIn": "0.00",
+      "openingQuantity": "0.000000",
+      "materialCompletion": "0",
+      "conversionCompletion": "0"
+    }
+  ],
+  "month": "2026-01",
+  "totals": {
+    "ownCosts": "1500000.00",
+    "endingWip": "0.00",
+    "difference": "0.00",
+    "finalOutput": "1500000.00",
+    "openingCosts": "0.00"
+  },
+  "transfers": [],
+  "allocations": [
+    {
+      "kind": "DIRECT",
+      "amount": "800000.00",
+      "component": "MATERIALS",
+      "sourceIds": ["DOC-A"],
+      "stageCode": "S1",
+      "objectCode": "A",
+      "articleCode": "MAT"
+    },
+    {
+      "kind": "DIRECT",
+      "amount": "400000.00",
+      "component": "MATERIALS",
+      "sourceIds": ["DOC-B"],
+      "stageCode": "S1",
+      "objectCode": "B",
+      "articleCode": "MAT"
+    },
+    {
+      "kind": "ALLOCATED",
+      "amount": "200000.00",
+      "ruleCode": "R1",
+      "baseValue": "200.000000",
+      "component": "CONVERSION",
+      "sourceIds": ["POOL"],
+      "stageCode": "S1",
+      "objectCode": "A",
+      "articleCode": "CONV"
+    },
+    {
+      "kind": "ALLOCATED",
+      "amount": "100000.00",
+      "ruleCode": "R1",
+      "baseValue": "100.000000",
+      "component": "CONVERSION",
+      "sourceIds": ["POOL"],
+      "stageCode": "S1",
+      "objectCode": "B",
+      "articleCode": "CONV"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "BALANCE_OK",
+      "message": "Количественный и стоимостный балансы соблюдены.",
+      "severity": "INFO"
+    }
+  ],
+  "algorithmVersion": "alrosa-costing/1.0.0"
+}
